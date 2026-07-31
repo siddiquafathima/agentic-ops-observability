@@ -1,0 +1,55 @@
+# Production-equivalent observability stack for this platform.
+# The FastAPI app above proves the OBSERVABILITY LOGIC (traces, metrics, incidents, AI RCA)
+# with zero infra dependencies. This compose file is the real-world deployment target:
+# swap SQLite for Prometheus (metrics) + Loki (logs) + Tempo (traces), visualized in Grafana.
+#
+# Run locally (needs Docker Desktop): docker-compose up -d
+# Grafana UI: http://localhost:3000 (admin/admin)
+
+version: "3.8"
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  loki:
+    image: grafana/loki:latest
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+
+  promtail:
+    image: grafana/promtail:latest
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/config.yml
+      - ../observability.db:/var/log/app/observability.db:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+
+  tempo:
+    image: grafana/tempo:latest
+    command: -config.file=/etc/tempo.yaml
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+    ports:
+      - "3200:3200"
+      - "4318:4318"  # OTLP http, for future OpenTelemetry instrumentation
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    volumes:
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
+    depends_on:
+      - prometheus
+      - loki
+      - tempo

@@ -1,0 +1,14 @@
+{
+  "title": "Agentic Ops — Multi-Agent Observability",
+  "description": "Dashboard-as-code: p95 latency, hallucination rate, cost, and error rate for the agent fleet. Import into Grafana or provision automatically via docker-compose.",
+  "panels": [
+    { "title": "P95 Latency (ms)", "type": "timeseries", "targets": ["p95_latency_ms"] },
+    { "title": "Hallucination Rate (%)", "type": "gauge", "targets": ["hallucination_rate"], "thresholds": [0.05, 0.15, 0.3] },
+    { "title": "Tool Error Rate (%)", "type": "stat", "targets": ["error_rate"] },
+    { "title": "LLM Cost (USD, cumulative)", "type": "timeseries", "targets": ["total_cost_usd"] },
+    { "title": "Traces by Agent", "type": "bargauge", "targets": ["by_agent.count"] },
+    { "title": "Open Incidents", "type": "table", "targets": ["incidents"] }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39
+}
