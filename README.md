@@ -1,4 +1,8 @@
-#"Also referenced as the Agentic Dev Platform — includes the LangGraph ReAct agent, MCP tool-calling contract, DuckDB/Parquet lakehouse, and async FastAPI CI/CD pipeline alongside ops observability."
+# Also referenced as the Agentic Dev Platform — 
+includes the LangGraph ReAct agent, MCP tool-calling contract, DuckDB/Parquet lakehouse, 
+and async FastAPI CI/CD pipeline alongside ops observability.
+
+---
 
 # Agentic Ops — Observability & Incident Intelligence Platform
 
